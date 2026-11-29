@@ -1,10 +1,7 @@
 import { ButtonLink } from "@/ui/placeholders/button-link";
-import { CTA } from "@/ui/placeholders/cta";
-import { FeaturesSection } from "@/ui/placeholders/features-section";
 import { Hero } from "@/ui/placeholders/hero";
-import { LearnMoreButton } from "@/ui/placeholders/learn-more-button";
-import { Logo } from "@dub/ui";
-import { cn, constructMetadata } from "@dub/utils";
+import { BrandWordmark } from "@/ui/shared/brand-wordmark";
+import { cn, constructMetadata, QRFREAKS_HELP_URL, QRFREAKS_SITE_URL } from "@dub/utils";
 import { BubbleIcon } from "../../ui/placeholders/bubble-icon";
 import { BrowserGraphic } from "./browser-graphic";
 
@@ -14,8 +11,8 @@ export async function generateMetadata(props: {
   params: Promise<{ domain: string }>;
 }) {
   const params = await props.params;
-  const title = `${params.domain.toUpperCase()} - A Dub Custom Domain`;
-  const description = `${params.domain.toUpperCase()} is a custom domain on Dub - the modern link attribution platform for short links, conversion tracking, and affiliate programs.`;
+  const title = `${params.domain.toUpperCase()} - Custom Domain`;
+  const description = `${params.domain.toUpperCase()} is a custom domain on QRfreaks for short links and QR codes.`;
 
   return constructMetadata({
     title,
@@ -27,10 +24,6 @@ export function generateStaticParams() {
   return [];
 }
 
-const UTM_PARAMS = {
-  utm_source: "Custom Domain",
-  utm_medium: "Welcome Page",
-};
 
 export default function CustomDomainPage() {
   return (
@@ -38,7 +31,7 @@ export default function CustomDomainPage() {
       <Hero>
         <div className="relative mx-auto flex w-full max-w-xl flex-col items-center">
           <BubbleIcon>
-            <Logo className="size-10" />
+            <BrandWordmark className="size-10" symbol />
           </BubbleIcon>
           <div className="mt-16 w-full">
             <BrowserGraphic />
@@ -49,7 +42,7 @@ export default function CustomDomainPage() {
               "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:20px] [animation-duration:1s] [animation-fill-mode:both]",
             )}
           >
-            Welcome to Dub
+            Welcome to QRfreaks
           </h1>
           <p
             className={cn(
@@ -57,8 +50,7 @@ export default function CustomDomainPage() {
               "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:10px] [animation-delay:200ms] [animation-duration:1s] [animation-fill-mode:both]",
             )}
           >
-            This custom domain is powered by Dub &ndash; the link attribution
-            platform for modern marketing teams.
+            This custom domain is powered by QRfreaks.
           </p>
         </div>
 
@@ -68,18 +60,14 @@ export default function CustomDomainPage() {
             "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:5px] [animation-delay:300ms] [animation-duration:1s] [animation-fill-mode:both]",
           )}
         >
-          <ButtonLink variant="primary" href="https://app.dub.co/register">
-            Try Dub today
+          <ButtonLink variant="primary" href={QRFREAKS_SITE_URL}>
+            Visit QRfreaks
           </ButtonLink>
-          <LearnMoreButton utmParams={UTM_PARAMS} />
+          <ButtonLink variant="secondary" href={QRFREAKS_HELP_URL}>
+            Help
+          </ButtonLink>
         </div>
       </Hero>
-      <div className="mt-20">
-        <FeaturesSection utmParams={UTM_PARAMS} />
-      </div>
-      <div className="mt-32">
-        <CTA utmParams={UTM_PARAMS} />
-      </div>
     </div>
   );
 }

@@ -61,7 +61,7 @@ export async function inviteUser({
   const url = `${APP_DOMAIN}/api/auth/callback/email?${params}`;
 
   return await sendEmail({
-    subject: "You've been invited to join a workspace on Dub",
+    subject: "You've been invited to join a workspace on QRfreaks",
     to: email,
     react: WorkspaceInvite({
       email,

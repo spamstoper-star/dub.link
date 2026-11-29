@@ -1,5 +1,6 @@
 :root,
 .light {
+  --qrfreaks-accent: #ff4a03;
   --bg-default: 255 255 255;
   --bg-muted: 247 246 244;
   --bg-subtle: 245 245 245;
@@ -31,6 +32,7 @@
 }
 
 .dark {
+  --qrfreaks-accent: #ff4a03;
   --bg-default: 255 255 255;
   --bg-muted: 247 246 244;
   --bg-subtle: 245 245 245;

@@ -1,5 +1,6 @@
 "use client";
 
+import { QRFREAKS_HELP_URL } from "@dub/utils";
 import { Button, CircleQuestion } from "@dub/ui";
 import { cn } from "@dub/utils";
 import { signOut, useSession } from "next-auth/react";
@@ -53,7 +54,7 @@ export function SignedInHint({
             className="h-8 w-fit rounded-lg px-3 text-xs shadow-sm"
           />
           <a
-            href="https://dub.co/contact/support"
+            href={QRFREAKS_HELP_URL}
             target="_blank"
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 shadow-sm transition-colors hover:bg-neutral-100",

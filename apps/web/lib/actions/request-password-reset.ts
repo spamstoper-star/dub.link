@@ -60,7 +60,7 @@ export const requestPasswordResetAction = actionClient
     ]);
 
     await sendEmail({
-      subject: "Dub: Password reset instructions",
+      subject: "QRfreaks: Password reset instructions",
       to: email,
       react: ResetPasswordLink({
         email,

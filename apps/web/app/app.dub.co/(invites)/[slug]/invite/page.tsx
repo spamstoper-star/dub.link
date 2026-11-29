@@ -1,3 +1,4 @@
+import { BrandWordmark } from "@/ui/shared/brand-wordmark";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { UserAvatar } from "@/ui/users/user-avatar";
@@ -9,8 +10,7 @@ import {
   LifeRing,
   Msgs,
   Tooltip,
-  Wordmark,
-} from "@dub/ui";
+  } from "@dub/ui";
 import { OG_AVATAR_URL, cn } from "@dub/utils";
 import { Project, ProjectInvite, User } from "@prisma/client";
 import Link from "next/link";
@@ -286,7 +286,7 @@ function Hero({
   return (
     <>
       <div className="animate-slide-up-fade motion-reduce:animate-fade-in [--offset:10px] [animation-duration:0.5s] [animation-fill-mode:both]">
-        <Wordmark className="h-8" />
+        <BrandWordmark className="h-8" />
       </div>
 
       <div

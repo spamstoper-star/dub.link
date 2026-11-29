@@ -1,6 +1,6 @@
 import { logger } from "@/lib/axiom/server";
 import { transformMiddlewareRequest } from "@axiomhq/nextjs";
-import { API_HOSTNAMES, DEFAULT_REDIRECTS, isValidUrl } from "@dub/utils";
+import { API_HOSTNAMES, DEFAULT_REDIRECTS, isValidUrl, QRFREAKS_ICON_PATH } from "@dub/utils";
 import { isAppHostname } from "@dub/utils/src/constants";
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 import { ApiMiddleware } from "./lib/middleware/api";
@@ -25,6 +25,10 @@ export const config = {
 };
 
 export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
+  if (req.nextUrl.pathname === QRFREAKS_ICON_PATH) {
+    return NextResponse.next();
+  }
+
   const { domain, path, key, fullKey } = parse(req);
 
   // Axiom logging

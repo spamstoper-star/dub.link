@@ -1,5 +1,6 @@
 "use client";
 
+import { QRFREAKS_HELP_URL } from "@dub/utils";
 import IntegrationCard from "@/ui/integrations/integration-card";
 import { AnimatedEmptyState } from "@/ui/shared/animated-empty-state";
 import { buttonVariants, Plus } from "@dub/ui";
@@ -104,7 +105,7 @@ export function IntegrationsCards({
               )}
               addButton={
                 <a
-                  href="https://dub.co/support"
+                  href={QRFREAKS_HELP_URL}
                   className={cn(
                     buttonVariants({ variant: "primary" }),
                     "flex h-8 items-center rounded-md border px-2.5 text-sm",

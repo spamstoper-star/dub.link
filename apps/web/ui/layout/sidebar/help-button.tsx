@@ -1,5 +1,6 @@
 "use client";
 
+import { QRFREAKS_HELP_URL } from "@dub/utils";
 import { cn } from "@dub/utils";
 import { useState } from "react";
 import { CircleQuestion } from "./icons/circle-question";
@@ -13,7 +14,7 @@ export function HelpButton({
 
   return (
     <a
-      href="https://dub.co/contact/support"
+      href={QRFREAKS_HELP_URL}
       target="_blank"
       aria-label="Help"
       onPointerEnter={() => setHovered(true)}

@@ -11,6 +11,7 @@ export * from "./localhost";
 export * from "./main";
 export * from "./middleware";
 export * from "./misc";
+export * from "./qrfreaks-brand";
 export * from "./regions";
 export * from "./reserved-slugs";
 export * from "./saml";

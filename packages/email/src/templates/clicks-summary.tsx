@@ -1,4 +1,5 @@
-import { DUB_WORDMARK, nFormatter, smartTruncate } from "@dub/utils";
+import { EmailBrand } from "../components/email-brand";
+import { nFormatter, smartTruncate } from "@dub/utils";
 import {
   Body,
   Column,
@@ -7,7 +8,6 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Link,
   Preview,
   Row,
@@ -79,18 +79,18 @@ export default function ClicksSummary({
   return (
     <Html>
       <Head />
-      <Preview>Your 30-day Dub summary for {workspaceName}</Preview>
+      <Preview>Your 30-day QRfreaks summary for {workspaceName}</Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <EmailBrand />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
-              Your 30-day Dub summary for {workspaceName}
+              Your 30-day QRfreaks summary for {workspaceName}
             </Heading>
             <Text className="text-sm leading-6 text-black">
-              In the last 30 days, your Dub workspace,{" "}
+              In the last 30 days, your QRfreaks workspace,{" "}
               <strong>{workspaceName}</strong> received{" "}
               <strong>{nFormatter(totalClicks)} link clicks</strong>. You also
               created <strong>{createdLinks} new links</strong> during that
@@ -170,7 +170,7 @@ export default function ClicksSummary({
 
                 <Section className="my-8 text-center">
                   <Link
-                    className="rounded-full bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
+                    className="rounded-full bg-[#ff4a03] px-6 py-3 text-center text-[12px] font-semibold text-[#141414] no-underline"
                     href={`https://app.dub.co/${workspaceSlug}`}
                   >
                     Start creating links
@@ -184,7 +184,7 @@ export default function ClicksSummary({
                 </Text>
                 <Section className="my-8">
                   <Link
-                    className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
+                    className="rounded-lg bg-[#ff4a03] px-6 py-3 text-center text-[12px] font-semibold text-[#141414] no-underline"
                     href={`https://app.dub.co/${workspaceSlug}/analytics?interval=30d`}
                   >
                     View my stats

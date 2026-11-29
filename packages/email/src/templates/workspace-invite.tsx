@@ -1,11 +1,10 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { EmailBrand } from "../components/email-brand";
 import {
   Body,
   Container,
   Head,
   Heading,
   Html,
-  Img,
   Link,
   Preview,
   Section,
@@ -30,15 +29,15 @@ export default function WorkspaceInvite({
   return (
     <Html>
       <Head />
-      <Preview>Join {workspaceName} on Dub</Preview>
+      <Preview>Join {workspaceName} on QRfreaks</Preview>
       <Tailwind>
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <EmailBrand />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-xl font-medium text-black">
-              Join {workspaceName} on Dub
+              Join {workspaceName} on QRfreaks
             </Heading>
             {workspaceUser && workspaceUserEmail ? (
               <Text className="text-sm leading-6 text-black">
@@ -50,17 +49,17 @@ export default function WorkspaceInvite({
                   {workspaceUserEmail}
                 </Link>
                 ) has invited you to join the <strong>{workspaceName}</strong>{" "}
-                workspace on Dub!
+                workspace on QRfreaks!
               </Text>
             ) : (
               <Text className="text-sm leading-6 text-black">
                 You have been invited to join the{" "}
-                <strong>{workspaceName}</strong> workspace on Dub!
+                <strong>{workspaceName}</strong> workspace on QRfreaks!
               </Text>
             )}
             <Section className="mb-8 mt-8">
               <Link
-                className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
+                className="rounded-lg bg-[#ff4a03] px-6 py-3 text-center text-[12px] font-semibold text-[#141414] no-underline"
                 href={url}
               >
                 Join Workspace

@@ -1,11 +1,10 @@
-import { DUB_WORDMARK } from "@dub/utils";
+import { EmailBrand } from "../components/email-brand";
 import {
   Body,
   Container,
   Head,
   Heading,
   Html,
-  Img,
   Link,
   Preview,
   Section,
@@ -31,7 +30,7 @@ export default function ConfirmEmailChange({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <EmailBrand />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
               Confirm your email address change
@@ -43,7 +42,7 @@ export default function ConfirmEmailChange({
             <Section className="my-8">
               <Link
                 href={confirmUrl}
-                className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
+                className="rounded-lg bg-[#ff4a03] px-6 py-3 text-center text-[12px] font-semibold text-[#141414] no-underline"
               >
                 <strong>Confirm email change</strong>
               </Link>

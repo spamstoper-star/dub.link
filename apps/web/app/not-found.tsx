@@ -1,5 +1,6 @@
+import { BrandWordmark } from "@/ui/shared/brand-wordmark";
 import { AuroraGradient } from "@/ui/shared/aurora-gradient";
-import { Grid, Wordmark } from "@dub/ui";
+import { Grid } from "@dub/ui";
 import { cn } from "@dub/utils";
 import Link from "next/link";
 import { NotFoundHint } from "./not-found-hint";
@@ -25,7 +26,7 @@ export default function NotFound() {
 
       <div className="relative flex h-screen w-screen flex-col items-center justify-center gap-6">
         <Link href="/" className="absolute left-4 top-3">
-          <Wordmark className="h-6" />
+          <BrandWordmark className="h-6" />
         </Link>
         <NotFoundHint />
       </div>

@@ -1,7 +1,8 @@
+import { BrandWordmark } from "@/ui/shared/brand-wordmark";
 import Toolbar from "@/ui/layout/toolbar/toolbar";
 import { AuroraGradient } from "@/ui/shared/aurora-gradient";
-import { Grid, Wordmark } from "@dub/ui";
-import { cn } from "@dub/utils";
+import { Grid } from "@dub/ui";
+import { cn, QRFREAKS_SITE_URL } from "@dub/utils";
 import { ReactNode } from "react";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -30,12 +31,12 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
         <div className="relative flex min-h-[100dvh] min-h-screen w-full justify-center">
           <a
-            href="https://dub.co"
+            href={QRFREAKS_SITE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="absolute left-1/2 top-4 z-10 -translate-x-1/2"
           >
-            <Wordmark className="h-8" />
+            <BrandWordmark className="h-8" />
           </a>
           {children}
         </div>

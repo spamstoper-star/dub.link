@@ -1,3 +1,4 @@
+import { BrandWordmark } from "@/ui/shared/brand-wordmark";
 import {
   AnimatedSizeContainer,
   ArrowUpRight2,
@@ -5,7 +6,6 @@ import {
   ClientOnly,
   Icon,
   Lock,
-  NavWordmark,
   Tooltip,
   useScrollProgress,
 } from "@dub/ui";
@@ -124,7 +124,7 @@ export function SidebarNav<T extends Record<any, any>>({
                   href="/"
                   className="block overflow-visible rounded-lg px-1 py-4 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-black/50"
                 >
-                  <NavWordmark className="h-5 overflow-visible" isInApp />
+                  <BrandWordmark className="h-7" symbol />
                 </Link>
               </div>
               {(!currentArea ||

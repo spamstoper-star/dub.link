@@ -1,28 +1,28 @@
 import { Metadata } from "next";
+import {
+  QRFREAKS_ICON_PATH,
+  QRFREAKS_NAME,
+  QRFREAKS_PORTAL_URL,
+  QRFREAKS_SHARE_IMAGE,
+} from "../constants/qrfreaks-brand";
 
 export function constructMetadata({
   title,
   fullTitle,
-  description = "Dub is the modern link attribution platform for short links and conversion tracking.",
-  image = "https://assets.dub.co/thumbnail.jpg",
+  description = "QRfreaks is the portal for managing short links, QR codes, and their analytics.",
+  image = QRFREAKS_SHARE_IMAGE,
   video,
   icons = [
     {
+      rel: "icon",
+      type: "image/png",
+      sizes: "192x192",
+      url: QRFREAKS_ICON_PATH,
+    },
+    {
       rel: "apple-touch-icon",
-      sizes: "32x32",
-      url: "https://assets.dub.co/favicons/apple-touch-icon.png",
-    },
-    {
-      rel: "icon",
-      type: "image/png",
-      sizes: "32x32",
-      url: "https://assets.dub.co/favicons/favicon-32x32.png",
-    },
-    {
-      rel: "icon",
-      type: "image/png",
-      sizes: "16x16",
-      url: "https://assets.dub.co/favicons/favicon-16x16.png",
+      sizes: "192x192",
+      url: QRFREAKS_ICON_PATH,
     },
   ],
   url,
@@ -44,7 +44,7 @@ export function constructMetadata({
   return {
     title:
       fullTitle ||
-      (title ? `${title} | Dub` : "Dub - The Modern Link Attribution Platform"),
+      (title ? `${title} | ${QRFREAKS_NAME}` : QRFREAKS_NAME),
     description,
     openGraph: {
       title,
@@ -67,10 +67,9 @@ export function constructMetadata({
       ...(video && {
         player: video,
       }),
-      creator: "@dubdotco",
     },
     icons,
-    metadataBase: new URL("https://dub.co"),
+    metadataBase: new URL(QRFREAKS_PORTAL_URL),
     ...((url || canonicalUrl) && {
       alternates: {
         canonical: url || canonicalUrl,

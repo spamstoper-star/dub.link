@@ -1,3 +1,4 @@
+import { QRFREAKS_HELP_URL } from "@dub/utils";
 import useCurrentFolderId from "@/lib/swr/use-current-folder-id";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { ImportedDomainCountProps } from "@/lib/types";
@@ -208,7 +209,7 @@ function ImportShortModal({
                 import your links.
               </p>
               <a
-                href="https://dub.co/support"
+                href={QRFREAKS_HELP_URL}
                 className={cn(
                   buttonVariants({ variant: "secondary" }),
                   "flex h-8 items-center justify-center rounded-md border px-4 text-sm",

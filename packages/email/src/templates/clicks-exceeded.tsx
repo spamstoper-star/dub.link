@@ -1,11 +1,11 @@
-import { APP_DOMAIN, DUB_WORDMARK, capitalize, nFormatter } from "@dub/utils";
+import { EmailBrand } from "../components/email-brand";
+import { APP_DOMAIN, capitalize, nFormatter } from "@dub/utils";
 import {
   Body,
   Container,
   Head,
   Heading,
   Html,
-  Img,
   Link,
   Preview,
   Section,
@@ -37,7 +37,7 @@ export default function ClicksExceeded({
     <Html>
       <Head />
       <Preview>
-        Your Dub workspace, {name || ""} has exceeded the{" "}
+        Your QRfreaks workspace, {name || ""} has exceeded the{" "}
         {capitalize(plan) || ""} Plan limit of {nFormatter(usageLimit)} link
         clicks/month.
       </Preview>
@@ -45,13 +45,13 @@ export default function ClicksExceeded({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <EmailBrand />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
               Clicks Limit Exceeded
             </Heading>
             <Text className="text-sm leading-6 text-black">
-              Your Dub workspace,{" "}
+              Your QRfreaks workspace,{" "}
               <Link
                 href={`https://app.dub.co/${slug}`}
                 className="text-black underline"
@@ -79,7 +79,7 @@ export default function ClicksExceeded({
             </Text>
             <Section className="my-8">
               <Link
-                className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
+                className="rounded-lg bg-[#ff4a03] px-6 py-3 text-center text-[12px] font-semibold text-[#141414] no-underline"
                 href={`${APP_DOMAIN}/${slug}/settings/billing`}
               >
                 Upgrade my plan

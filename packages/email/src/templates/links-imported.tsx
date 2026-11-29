@@ -1,4 +1,5 @@
-import { DUB_WORDMARK, linkConstructor, pluralize, timeAgo } from "@dub/utils";
+import { EmailBrand } from "../components/email-brand";
+import { linkConstructor, pluralize, timeAgo } from "@dub/utils";
 import {
   Body,
   Column,
@@ -7,7 +8,6 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Link,
   Preview,
   Row,
@@ -72,7 +72,7 @@ export default function LinksImported({
         <Body className="mx-auto my-auto bg-white font-sans">
           <Container className="mx-auto my-10 max-w-[600px] rounded border border-solid border-neutral-200 px-10 py-5">
             <Section className="mt-8">
-              <Img src={DUB_WORDMARK} height="32" alt="Dub" />
+              <EmailBrand />
             </Section>
             <Heading className="mx-0 my-7 p-0 text-lg font-medium text-black">
               Your {provider} links have been imported
@@ -82,7 +82,7 @@ export default function LinksImported({
               <strong>
                 imported {Intl.NumberFormat("en-us").format(count)} links
               </strong>{" "}
-              from {provider} into your Dub workspace,{" "}
+              from {provider} into your QRfreaks workspace,{" "}
               <Link
                 href={`https://app.dub.co/${workspaceSlug}`}
                 className="font-medium text-blue-600 no-underline"
@@ -126,7 +126,7 @@ export default function LinksImported({
             {count > 5 && (
               <Section className="my-8">
                 <Link
-                  className="rounded-lg bg-black px-6 py-3 text-center text-[12px] font-semibold text-white no-underline"
+                  className="rounded-lg bg-[#ff4a03] px-6 py-3 text-center text-[12px] font-semibold text-[#141414] no-underline"
                   href={`https://app.dub.co/${workspaceSlug}`}
                 >
                   View {Intl.NumberFormat("en-us").format(count - 5)} more links

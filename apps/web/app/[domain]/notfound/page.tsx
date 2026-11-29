@@ -1,12 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { BubbleIcon } from "@/ui/placeholders/bubble-icon";
 import { ButtonLink } from "@/ui/placeholders/button-link";
-import { CTA } from "@/ui/placeholders/cta";
-import { FeaturesSection } from "@/ui/placeholders/features-section";
 import { Hero } from "@/ui/placeholders/hero";
-import { LearnMoreButton } from "@/ui/placeholders/learn-more-button";
 import { GlobeSearch } from "@dub/ui";
-import { cn, constructMetadata } from "@dub/utils";
+import { cn, constructMetadata, QRFREAKS_HELP_URL, QRFREAKS_SITE_URL } from "@dub/utils";
 import { redirect } from "next/navigation";
 
 export const revalidate = false; // cache indefinitely
@@ -14,15 +11,10 @@ export const revalidate = false; // cache indefinitely
 export const metadata = constructMetadata({
   title: "Link Not Found",
   description:
-    "This link does not exist on Dub. Please check the URL and try again.",
-  image: "https://assets.dub.co/misc/notfoundlink.jpg",
+    "This link does not exist on QRfreaks. Please check the URL and try again.",
   noIndex: true,
 });
 
-const UTM_PARAMS = {
-  utm_source: "Link Not Found",
-  utm_medium: "Link Not Found Page",
-};
 
 export function generateStaticParams() {
   return [];
@@ -63,7 +55,7 @@ export default async function NotFoundLinkPage(props: {
               "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:10px] [animation-delay:200ms] [animation-duration:1s] [animation-fill-mode:both]",
             )}
           >
-            This link does not exist on Dub. Please check the URL and try again.
+            This link does not exist on QRfreaks. Please check the URL and try again.
           </p>
         </div>
 
@@ -73,18 +65,14 @@ export default async function NotFoundLinkPage(props: {
             "animate-slide-up-fade motion-reduce:animate-fade-in [--offset:5px] [animation-delay:300ms] [animation-duration:1s] [animation-fill-mode:both]",
           )}
         >
-          <ButtonLink variant="primary" href="https://app.dub.co/register">
-            Try Dub today
+          <ButtonLink variant="primary" href={QRFREAKS_SITE_URL}>
+            Visit QRfreaks
           </ButtonLink>
-          <LearnMoreButton utmParams={UTM_PARAMS} />
+          <ButtonLink variant="secondary" href={QRFREAKS_HELP_URL}>
+            Help
+          </ButtonLink>
         </div>
       </Hero>
-      <div className="mt-20">
-        <FeaturesSection utmParams={UTM_PARAMS} />
-      </div>
-      <div className="mt-32">
-        <CTA utmParams={UTM_PARAMS} />
-      </div>
     </main>
   );
 }

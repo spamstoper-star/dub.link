@@ -1,7 +1,8 @@
+import { BrandWordmark } from "@/ui/shared/brand-wordmark";
 import { prismaEdge } from "@/lib/prisma/edge";
 import { Lock } from "@/ui/shared/icons";
 import { NewBackground } from "@/ui/shared/new-background";
-import { BlurImage, Wordmark } from "@dub/ui";
+import { BlurImage } from "@dub/ui";
 import { constructMetadata, createHref, isDubDomain } from "@dub/utils";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -94,7 +95,7 @@ export default async function PasswordProtectedLinkPage(props: {
     <>
       <NewBackground />
       <main className="relative mb-10 flex w-screen flex-col items-center">
-        <Wordmark className="mt-6 h-8" />
+        <BrandWordmark className="mt-6 h-8" />
         <div className="z-10 mt-8 w-full max-w-[400px] overflow-hidden rounded-2xl border border-neutral-200 shadow-sm md:mt-24">
           <div className="flex flex-col items-center justify-center gap-3 border-b border-neutral-200 bg-white px-4 py-6 text-center">
             {link.project?.logo ? (
