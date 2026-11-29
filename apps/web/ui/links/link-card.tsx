@@ -87,6 +87,7 @@ const LinkCardInner = memo(({ link }: { link: ResponseLink }) => {
     <>
       <CardList.Card
         key={link.id}
+        data-qrfx-spot
         outerClassName="overflow-hidden"
         innerClassName="p-0"
         {...useClickHandlers(editUrl, router)}

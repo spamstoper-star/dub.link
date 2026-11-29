@@ -1,18 +1,26 @@
 import { GeistMono } from "geist/font/mono";
-import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 
-export const satoshi = localFont({
-  src: "../styles/Satoshi-Variable.woff2",
-  variable: "--font-satoshi",
-  weight: "300 900",
+export const moderna = localFont({
+  src: [
+    {
+      path: "../public/fonts/ModernaGrotesque-Regular.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/ModernaGrotesque-SemiBold.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/ModernaGrotesque-Bold.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-moderna",
   display: "swap",
-  style: "normal",
-});
-
-export const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
 });
 
 export const geistMono = GeistMono;

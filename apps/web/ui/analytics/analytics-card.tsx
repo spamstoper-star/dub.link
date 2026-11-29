@@ -97,6 +97,7 @@ export function AnalyticsCard<T extends string>({
         {children({ setShowModal, event })}
       </Modal>
       <div
+        data-qrfx-spot
         className={cn(
           "group relative z-0 h-[400px] overflow-hidden rounded-lg border border-neutral-200 bg-white sm:rounded-xl",
           className,

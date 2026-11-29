@@ -27,8 +27,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ["var(--font-satoshi)", "system-ui", "sans-serif"],
-        default: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-moderna)", "system-ui", "sans-serif"],
+        default: ["var(--font-moderna)", "system-ui", "sans-serif"],
         mono: [
           "var(--font-geist-mono, ui-monospace)",
           "ui-monospace",

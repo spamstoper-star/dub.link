@@ -38,6 +38,7 @@ export function CardListCard({
   onAuxClick,
   hoverStateEnabled = true,
   banner,
+  "data-qrfx-spot": spotlight,
 }: PropsWithChildren<{
   outerClassName?: string;
   innerClassName?: string;
@@ -45,6 +46,7 @@ export function CardListCard({
   onAuxClick?: (e: React.MouseEvent) => void;
   hoverStateEnabled?: boolean;
   banner?: React.ReactNode;
+  "data-qrfx-spot"?: boolean;
 }>) {
   const { variant } = useContext(CardListContext);
 
@@ -83,6 +85,7 @@ export function CardListCard({
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       data-hover-state-enabled={hoverStateEnabled}
+      data-qrfx-spot={spotlight}
     >
       {banner}
       <div

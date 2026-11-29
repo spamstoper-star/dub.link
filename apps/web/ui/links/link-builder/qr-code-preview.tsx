@@ -33,10 +33,13 @@ export function QRCodePreview() {
   const found = result?.url === url ? result.found : undefined;
 
   return (
-    <div>
+    <div data-qrfx-tilt>
       <LinkQRModal />
       <h2 className="text-sm font-medium text-neutral-700">QR Code</h2>
-      <div className="mt-2 flex min-h-24 items-center justify-center gap-3 rounded-md border border-neutral-300 p-3">
+      <div
+        data-qrfx-tilt-art
+        className="mt-2 flex min-h-24 items-center justify-center gap-3 rounded-md border border-neutral-300 p-3"
+      >
         {!link?.id ? (
           <p className="text-center text-sm text-neutral-700">
             Save the link first, then design your QR code.

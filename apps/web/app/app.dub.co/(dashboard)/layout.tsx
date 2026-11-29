@@ -1,4 +1,5 @@
 import { MainNav } from "@/ui/layout/main-nav";
+import { QRFXRoute } from "@/ui/layout/qrfx-route";
 import { AppSidebarNav } from "@/ui/layout/sidebar/app-sidebar-nav";
 import { HelpButton } from "@/ui/layout/sidebar/help-button";
 import { NewsRSC } from "@/ui/layout/sidebar/news-rsc";
@@ -14,6 +15,7 @@ export const metadata = constructMetadata();
 export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <ModalProvider>
+      <QRFXRoute />
       <div className="min-h-screen w-full bg-white">
         <UpgradeBanner />
         <MainNav

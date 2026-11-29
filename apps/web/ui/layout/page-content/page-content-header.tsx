@@ -58,7 +58,10 @@ export function PageContentHeader({
                     <ChevronLeft className="size-5" />
                   </Link>
                 )}
-                <h1 className="text-content-emphasis min-w-0 text-lg font-semibold leading-7">
+                <h1
+                  data-qrfx-title
+                  className="text-content-emphasis min-w-0 text-lg font-semibold leading-7"
+                >
                   {title}
                 </h1>
                 {finalTitleInfo}

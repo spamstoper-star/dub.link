@@ -1,6 +1,7 @@
-import { geistMono, inter, satoshi } from "@/styles/fonts";
+import { geistMono, moderna } from "@/styles/fonts";
 import "@/styles/globals.css";
 import { cn, constructMetadata } from "@dub/utils";
+import Script from "next/script";
 import RootProviders from "./providers";
 
 export const metadata = constructMetadata();
@@ -13,10 +14,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(satoshi.variable, inter.variable, geistMono.variable)}
+      className={cn(moderna.className, moderna.variable, geistMono.variable)}
+      style={{ colorScheme: "light" }}
     >
       <body>
         <RootProviders>{children}</RootProviders>
+        <Script
+          src="/qrfreaks-fx.js?v=3bb490b09987"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

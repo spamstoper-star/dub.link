@@ -21,6 +21,13 @@ const isPublicPath = (path: string) =>
 export async function AppMiddleware(req: NextRequest) {
   const { path, fullPath, searchParamsString } = parse(req);
 
+  if (
+    path === "/qrfreaks-fx.js" ||
+    /^\/fonts\/ModernaGrotesque-(?:Regular|SemiBold|Bold)\.woff2$/.test(path)
+  ) {
+    return NextResponse.next();
+  }
+
   if (path.startsWith("/embed")) {
     return EmbedMiddleware(req);
   }

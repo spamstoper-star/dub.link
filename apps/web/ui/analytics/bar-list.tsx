@@ -457,6 +457,7 @@ export function LineItem({
         )}
       >
         <motion.div
+          data-qrfx-bar
           style={{
             width: `${percentage}%`,
             position: "absolute",
