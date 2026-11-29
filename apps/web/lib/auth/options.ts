@@ -102,6 +102,7 @@ export const authOptions: NextAuthOptions = {
 
         sendEmail({
           to: identifier,
+          from: process.env.DUB_AUTH_FROM || undefined,
           subject: "Your Dub Login Link",
           react: LoginLink({ url, email: identifier }),
         });

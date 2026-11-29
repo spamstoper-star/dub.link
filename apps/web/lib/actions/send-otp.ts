@@ -77,6 +77,7 @@ export const sendOtpAction = actionClient
       }),
 
       sendEmail({
+        from: process.env.DUB_AUTH_FROM || undefined,
         subject: "Dub: OTP to verify your account",
         to: email,
         react: VerifyEmail({
