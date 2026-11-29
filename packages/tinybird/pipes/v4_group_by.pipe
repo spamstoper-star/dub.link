@@ -56,12 +56,13 @@ NODE group_by_clicks
 SQL >
 
 %
-    WITH if(
-        referer IN ('', '(direct)')
-        AND lower(decodeURLFormComponent(extractURLParameter(url, 'utm_source'))) = 'whatsapp',
-        'WhatsApp',
-        referer
-    ) AS analytics_referrer
+    WITH
+        trimBoth(decodeURLFormComponent(extractURLParameter(url, 'utm_source'))) AS utm_referrer,
+        if(
+            referer IN ('', '(direct)') AND notEmpty(utm_referrer),
+            if(lower(utm_referrer) = 'whatsapp', 'WhatsApp', utm_referrer),
+            referer
+        ) AS analytics_referrer
     SELECT
         multiIf(
             {{ String(groupBy) }} = 'top_links',
