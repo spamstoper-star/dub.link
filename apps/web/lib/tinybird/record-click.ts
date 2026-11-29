@@ -1,6 +1,4 @@
 import {
-  LOCALHOST_GEO_DATA,
-  LOCALHOST_IP,
   capitalize,
   fetchWithRetry,
   getDomainWithoutWWW,
@@ -100,21 +98,11 @@ export async function recordClick({
     trigger = "qr";
   }
 
-  // get continent, region & geolocation data
-  // interesting, geolocation().region is Vercel's edge region – NOT the actual region
-  // so we use the x-vercel-ip-country-region to get the actual region
-  const { continent, region } =
-    process.env.VERCEL === "1"
-      ? {
-          continent: req.headers.get("x-vercel-ip-continent"),
-          region: req.headers.get("x-vercel-ip-country-region"),
-        }
-      : LOCALHOST_GEO_DATA;
-
-  const geo =
-    process.env.VERCEL === "1" ? geolocation(req) : LOCALHOST_GEO_DATA;
-
-  const ip = process.env.VERCEL === "1" ? ipAddress(req) : LOCALHOST_IP;
+  // The hosting proxy supplies Vercel-compatible headers on self-hosted instances.
+  const geo = geolocation(req);
+  const continent = req.headers.get("x-vercel-ip-continent");
+  const region = geo.countryRegion && decodeURIComponent(geo.countryRegion);
+  const ip = ipAddress(req);
   const isEuCountry = geo.country && EU_COUNTRY_CODES.includes(geo.country);
 
   const referer = referrer || req.headers.get("referer");
@@ -130,14 +118,14 @@ export async function recordClick({
     url: url || "",
     ip:
       // only record IP if it's a valid IP and not from a EU country
-      typeof ip === "string" && ip.trim().length > 0 && !isEuCountry ? ip : "",
+      geo.country && ip?.trim() && !isEuCountry ? ip : "",
     continent: continent || "",
     country: geo.country || "Unknown",
     region: region || "Unknown",
     city: geo.city || "Unknown",
     latitude: geo.latitude || "Unknown",
     longitude: geo.longitude || "Unknown",
-    vercel_region: geo.region || "",
+    vercel_region: process.env.VERCEL === "1" ? geo.region || "" : "",
     device: capitalize(ua.device.type) || "Desktop",
     device_vendor: ua.device.vendor || "Unknown",
     device_model: ua.device.model || "Unknown",
