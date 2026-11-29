@@ -303,18 +303,59 @@
     var maxV = Math.max.apply(0, mapCities.map(function (c) { return c.value; }).concat([1]));
     function frame() {
       var W = canvas.clientWidth * dpr, H = canvas.clientHeight * dpr; if (canvas.width !== W) canvas.width = W; if (canvas.height !== H) canvas.height = H;
-      var k = Math.cos((lat0 + lat1) / 2 * Math.PI / 180), s = Math.min(W / ((lon1 - lon0) * k), H / (lat1 - lat0)), ox = (W - (lon1 - lon0) * k * s) / 2, oy = (H - (lat1 - lat0) * s) / 2;
+      var inset = allCz ? 0 : Math.min(24 * dpr, W / 4, H / 4);
+      var k = Math.cos((lat0 + lat1) / 2 * Math.PI / 180);
+      var s = Math.min((W - 2 * inset) / ((lon1 - lon0) * k), (H - 2 * inset) / (lat1 - lat0));
+      var ox = (W - (lon1 - lon0) * k * s) / 2, oy = (H - (lat1 - lat0) * s) / 2;
       function P(lat, lon) { return [ox + (lon - lon0) * k * s, oy + (lat1 - lat) * s]; }
-      x.clearRect(0, 0, W, H); var step = 9 * dpr;
-      for (var py = oy; py < H - oy; py += step) for (var px = ox; px < W - ox; px += step) {
-        var lon = lon0 + (px - ox) / (k * s), lat = lat1 - (py - oy) / s;
-        if (allCz && !inPoly(CZ, lat, lon)) continue;
-        x.fillStyle = "#e4e1dc"; x.fillRect(px - 1.6 * dpr, py - 1.6 * dpr, 3.2 * dpr, 3.2 * dpr);
+      x.clearRect(0, 0, W, H);
+      var step = 9 * dpr;
+      x.fillStyle = "#e4e1dc";
+      function dot(px, py) {
+        x.fillRect(px - 1.6 * dpr, py - 1.6 * dpr, 3.2 * dpr, 3.2 * dpr);
+      }
+      if (allCz) {
+        for (var py = oy; py < H - oy; py += step) {
+          for (var px = ox; px < W - ox; px += step) {
+            var lon = lon0 + (px - ox) / (k * s), lat = lat1 - (py - oy) / s;
+            if (inPoly(CZ, lat, lon)) dot(px, py);
+          }
+        }
+      } else {
+        for (var rowY = step / 2; rowY < H; rowY += step) {
+          for (var colX = step / 2; colX < W; colX += step) dot(colX, rowY);
+        }
       }
       mapCities.forEach(function (c) { var p = P(c.lat, c.lon), r = (3 + 9 * Math.sqrt(c.value / maxV)) * dpr;
         x.fillStyle = "rgba(255,74,3,.18)"; x.beginPath(); x.arc(p[0], p[1], r * 1.8, 0, 7); x.fill();
         x.fillStyle = HOT; x.beginPath(); x.arc(p[0], p[1], r * .55, 0, 7); x.fill();
-        if (c.value >= maxV * .15) { x.fillStyle = INK; x.font = "600 " + 11 * dpr + "px Moderna, sans-serif"; x.fillText(c.name, p[0] + r + 4 * dpr, p[1] + 4 * dpr); } });
+      });
+      var labels = [], gap = 4 * dpr, line = 16 * dpr;
+      x.font = "600 " + 11 * dpr + "px Moderna, sans-serif";
+      x.fillStyle = INK;
+      mapCities.forEach(function (city) {
+        if (city.value < maxV * .15 || W <= 2 * gap || H < line + 2 * gap) return;
+        var point = P(city.lat, city.lon);
+        var offset = (7 + 9 * Math.sqrt(city.value / maxV)) * dpr;
+        var width = Math.min(x.measureText(city.name).width, W - 2 * gap);
+        var left = point[0] + offset;
+        if (left + width > W - gap) left = point[0] - offset - width;
+        left = Math.max(gap, Math.min(left, W - gap - width));
+        var center = Math.max(gap, Math.min(point[1] - line / 2, H - gap - line));
+        var top = center;
+        for (var row = 0; row < 2 * Math.ceil(H / line) + 1; row++) {
+          var shift = Math.ceil(row / 2) * line * (row % 2 ? -1 : 1);
+          var candidate = center + shift;
+          if (candidate < gap || candidate + line > H - gap) continue;
+          var overlaps = labels.some(function (box) {
+            return left < box.right + gap && left + width + gap > box.left &&
+              candidate < box.bottom && candidate + line > box.top;
+          });
+          if (!overlaps) { top = candidate; break; }
+        }
+        labels.push({ left: left, right: left + width, top: top, bottom: top + line });
+        x.fillText(city.name, left, top + 12 * dpr, W - 2 * gap);
+      });
       pings.forEach(function (pg) { pg.t += .02; var p = P(pg.c.lat, pg.c.lon); x.strokeStyle = "rgba(255,74,3," + (1 - pg.t) + ")"; x.lineWidth = 2 * dpr; x.beginPath(); x.arc(p[0], p[1], (6 + 40 * pg.t) * dpr, 0, 7); x.stroke(); });
       while (pings.length && pings[0].t >= 1) pings.shift();
       if (!reduce && canvas.isConnected) requestAnimationFrame(frame);

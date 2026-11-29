@@ -62,7 +62,7 @@ export function QRFXRoute() {
     const onLoad = (event: Event) => {
       if (
         event.target instanceof HTMLScriptElement &&
-        event.target.getAttribute("src") === "/qrfreaks-fx.js?v=b57ab3487573"
+        event.target.getAttribute("src") === "/qrfreaks-fx.js?v=86480dd04a59"
       ) {
         window.QRFX?.init();
       }

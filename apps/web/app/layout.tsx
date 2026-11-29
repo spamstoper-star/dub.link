@@ -20,7 +20,7 @@ export default function RootLayout({
       <body>
         <RootProviders>{children}</RootProviders>
         <Script
-          src="/qrfreaks-fx.js?v=b57ab3487573"
+          src="/qrfreaks-fx.js?v=86480dd04a59"
           strategy="afterInteractive"
         />
       </body>
