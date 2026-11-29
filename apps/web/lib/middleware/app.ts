@@ -23,6 +23,7 @@ export async function AppMiddleware(req: NextRequest) {
 
   if (
     path === "/qrfreaks-fx.js" ||
+    /^\/qrfreaks-scan-basemap-(50m|110m)\.json$/.test(path) ||
     /^\/fonts\/ModernaGrotesque-(?:Regular|SemiBold|Bold)\.woff2$/.test(path)
   ) {
     return NextResponse.next();
