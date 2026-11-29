@@ -7,6 +7,7 @@ import { flattenValidationErrors } from "next-safe-action";
 import * as z from "zod/v4";
 import { createId } from "../api/create-id";
 import { shouldApplyRateLimit } from "../api/environment";
+import { isAllowedAuthEmail } from "../auth/allowed-email";
 import { hashPassword } from "../auth/password";
 import { signUpSchema } from "../zod/schemas/auth";
 import { throwIfAuthenticated } from "./auth/throw-if-authenticated";
@@ -28,6 +29,9 @@ export const createUserAccountAction = actionClient
   .use(throwIfAuthenticated)
   .action(async ({ parsedInput }) => {
     const { email, password, code } = parsedInput;
+    if (!isAllowedAuthEmail(email)) {
+      throw new Error("AccessDenied");
+    }
 
     const signupAttemptKey = `signup:attempts:${email}`;
 

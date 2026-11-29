@@ -10,6 +10,7 @@ import VerifyEmail from "@dub/email/templates/verify-email";
 import { flattenValidationErrors } from "next-safe-action";
 import * as z from "zod/v4";
 import { generateOTP } from "../auth";
+import { isAllowedAuthEmail } from "../auth/allowed-email";
 import { EMAIL_OTP_EXPIRY_IN } from "../auth/constants";
 import { isGenericEmail } from "../email/is-generic-email";
 import { emailSchema, passwordSchema } from "../zod/schemas/auth";
@@ -30,6 +31,9 @@ export const sendOtpAction = actionClient
   .use(throwIfAuthenticated)
   .action(async ({ parsedInput }) => {
     const { email } = parsedInput;
+    if (!isAllowedAuthEmail(email)) {
+      throw new Error("AccessDenied");
+    }
 
     await assertRateLimit({
       policy: RATELIMIT_POLICIES.signupOtpSend,
@@ -41,7 +45,10 @@ export const sendOtpAction = actionClient
 
     const emailDomainBlocked = isDisposable || matchesBlockedTerms;
 
-    if (isGenericEmail(email) || emailDomainBlocked) {
+    if (
+      emailDomainBlocked ||
+      (process.env.DUB_AUTH_ALLOWED_EMAILS === undefined && isGenericEmail(email))
+    ) {
       throw new Error(
         "Invalid email address – please use your work email instead. If you think this is a mistake, please contact us at dub.co/support",
       );

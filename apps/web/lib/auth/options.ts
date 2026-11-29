@@ -23,6 +23,7 @@ import { headers } from "next/headers";
 import { createId } from "../api/create-id";
 import { isProduction } from "../api/environment";
 import { isSamlEnforcedForEmailDomain } from "../api/workspaces/is-saml-enforced-for-email-domain";
+import { isAllowedAuthEmail } from "./allowed-email";
 import {
   exceededLoginAttemptsThreshold,
   incrementLoginAttempts,
@@ -38,6 +39,9 @@ const CustomPrismaAdapter = (p: PrismaClient) => {
   return {
     ...PrismaAdapter(p),
     createUser: async (data: any) => {
+      if (!isAllowedAuthEmail(data.email)) {
+        throw new Error("AccessDenied");
+      }
       return p.user.create({
         data: {
           ...data,
@@ -139,6 +143,9 @@ export const authOptions: NextAuthOptions = {
       },
       userinfo: `${APP_DOMAIN}/api/auth/saml/userinfo`,
       profile: async (profile) => {
+        if (!isAllowedAuthEmail(profile.email)) {
+          throw new Error("AccessDenied");
+        }
         let existingUser = await prisma.user.findUnique({
           where: { email: profile.email },
         });
@@ -209,7 +216,7 @@ export const authOptions: NextAuthOptions = {
         // Fetch user info
         const userInfo = await oauthController.userInfo(access_token);
 
-        if (!userInfo) {
+        if (!userInfo || !isAllowedAuthEmail(userInfo.email)) {
           return null;
         }
 
@@ -263,7 +270,7 @@ export const authOptions: NextAuthOptions = {
 
         const { email, password } = credentials;
 
-        if (!email || !password) {
+        if (!email || !password || !isAllowedAuthEmail(email)) {
           throw new Error("no-credentials");
         }
 
@@ -360,7 +367,11 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     signIn: async ({ user, account, profile }) => {
-      if (!user.email || (await isBlacklistedEmail(user.email))) {
+      if (
+        !user.email ||
+        !isAllowedAuthEmail(user.email) ||
+        (await isBlacklistedEmail(user.email))
+      ) {
         return false;
       }
 
