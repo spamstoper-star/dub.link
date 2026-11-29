@@ -3,13 +3,49 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+type QrfxHeroItem = {
+  id: string;
+  title: string;
+  image: string;
+  city: string;
+  client: string;
+  trigger: "qr" | "click";
+};
+
+export type QrfxHeroOptions = {
+  items: QrfxHeroItem[];
+  count: number;
+  foot: [string | number, string][];
+  poll: () => Promise<QrfxHeroItem[]>;
+  pollMs: number;
+};
+
+export type QrfxCityPoint = { name: string; lat: number; lon: number; value: number };
+
 declare global {
   interface Window {
     QRFX?: {
       init: () => void;
       reveal: () => void;
+      hero: (element: HTMLDivElement, options: QrfxHeroOptions) => { stop: () => void };
+      dotMap: (canvas: HTMLCanvasElement, cities: QrfxCityPoint[]) => void;
+      donut: (svg: SVGSVGElement, parts: [string, number, string][], legend: HTMLDivElement) => void;
     };
   }
+}
+
+export function waitForQrfx(ready: (qrfx: NonNullable<Window["QRFX"]>) => void) {
+  if (window.QRFX) {
+    ready(window.QRFX);
+    return;
+  }
+
+  let attempts = 0;
+  const timer = window.setInterval(() => {
+    if (window.QRFX || ++attempts >= 50) window.clearInterval(timer);
+    if (window.QRFX) ready(window.QRFX);
+  }, 100);
+  return () => window.clearInterval(timer);
 }
 
 export function QRFXRoute() {
@@ -26,7 +62,7 @@ export function QRFXRoute() {
     const onLoad = (event: Event) => {
       if (
         event.target instanceof HTMLScriptElement &&
-        event.target.getAttribute("src") === "/qrfreaks-fx.js?v=3bb490b09987"
+        event.target.getAttribute("src") === "/qrfreaks-fx.js?v=b57ab3487573"
       ) {
         window.QRFX?.init();
       }

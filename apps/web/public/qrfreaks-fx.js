@@ -253,7 +253,8 @@
       '<div class="qrfx-box qrfx-scan"><div class="qrfx-code"><img alt=""><div class="qrfx-beam"></div><i class="qrfx-br b1"></i><i class="qrfx-br b2"></i><i class="qrfx-br b3"></i><i class="qrfx-br b4"></i></div><div class="qrfx-cap"><span class="n"></span><b class="c"></b></div></div>' +
       '<div class="qrfx-box qrfx-big"><small>' + (opts.label || "Scans today · live") + '</small><div class="qrfx-num"><i class="f tl"></i><i class="f tr"></i><i class="f bl"></i><div class="qrfx-odo"></div></div><div class="qrfx-foot"></div></div>' +
       '<div class="qrfx-box qrfx-feed"><h3>' + (opts.feedTitle || "Just scanned") + ' <span>live</span></h3><ul></ul></div>';
-    var img = el.querySelector(".qrfx-code img"), nm = el.querySelector(".qrfx-cap .n"), ct = el.querySelector(".qrfx-cap .c");
+    var img = el.querySelector(".qrfx-code img"); img.onerror = function () { img.style.visibility = "hidden"; }; img.onload = function () { img.style.visibility = ""; };
+    var nm = el.querySelector(".qrfx-cap .n"), ct = el.querySelector(".qrfx-cap .c");
     var odoEl = el.querySelector(".qrfx-odo"), setOdo = odometer(odoEl), ul = el.querySelector(".qrfx-feed ul");
     var count = opts.count || 0;
     if (opts.foot) el.querySelector(".qrfx-foot").innerHTML = opts.foot.map(function (f) { return "<div><b>" + f[0] + "</b>" + f[1] + "</div>"; }).join("");
@@ -262,6 +263,7 @@
     function show(it) { if (it.image) img.src = it.image; nm.textContent = it.title || ""; ct.textContent = it.city || ""; }
     function add(it, live) {
       ul.insertAdjacentHTML("afterbegin", '<li><img alt="" src="' + esc(it.image) + '"><div><b>' + esc(it.city || "Unknown") + "</b><small>" + esc(it.client ? it.client + " · " : "") + esc(it.title) + '</small></div><em class="' + (it.trigger === "qr" ? "q" : "") + '">' + (it.trigger === "qr" ? "QR scan" : "click") + "</em></li>");
+      var im = ul.firstElementChild.querySelector("img"); im.onerror = function () { im.style.visibility = "hidden"; };
       while (ul.children.length > 6) ul.lastChild.remove();
       if (!live) return;
       show(it); burst(img, odoEl);
@@ -271,15 +273,17 @@
     }
     (opts.items || []).slice(0, 6).reverse().forEach(function (it) { add(it, false); });
     if (opts.items && opts.items[0]) show(opts.items[0]);
+    var timer = 0;
     if (opts.poll) {
       var busy = false;
-      setInterval(function () {
+      timer = setInterval(function () {
+        if (!el.isConnected) { clearInterval(timer); return; }
         if (busy || document.hidden) return; busy = true;
         Promise.resolve(opts.poll()).then(function (items) { (items || []).slice().reverse().forEach(function (it, i) { setTimeout(function () { add(it, true); }, i * 900); }); })
           .catch(function () {}).then(function () { busy = false; });
       }, opts.pollMs || 5000);
     }
-    return { add: function (it) { add(it, true); }, setCount: function (n) { count = n; setOdo(n); } };
+    return { add: function (it) { add(it, true); }, setCount: function (n) { count = n; setOdo(n); }, stop: function () { clearInterval(timer); } };
   }
 
   /* -------------------------------------------------------------- map */
@@ -336,5 +340,5 @@
     addEventListener("pointerdown", function (e) { lastClick = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
   }
 
-  window.QRFX = { init: init, reveal: reveal, hero: hero, dotMap: dotMap, ping: ping, donut: donut, burst: burst, version: "1" };
+  window.QRFX = { init: init, reveal: reveal, hero: hero, dotMap: dotMap, ping: ping, donut: donut, burst: burst, version: "3" };
 })();

@@ -25,6 +25,7 @@ import { useDotLinkOfferModal } from "@/ui/modals/dot-link-offer-modal";
 import { useExportLinksModal } from "@/ui/modals/export-links-modal";
 import { useLinkBuilder } from "@/ui/modals/link-builder";
 import { useTrialLimitActivateModal } from "@/ui/modals/trial-limit-activate-modal";
+import { QrfreaksLiveHero } from "@/ui/qrfreaks/qrfreaks-live-hero";
 import { ThreeDots } from "@/ui/shared/icons";
 import { SearchBoxPersisted } from "@/ui/shared/search-box";
 import {
@@ -158,6 +159,7 @@ export function WorkspaceLinksList() {
       <AddEditTagModal />
       <div className="flex w-full items-center">
         <PageWidthWrapper className="flex flex-col">
+          <QrfreaksLiveHero />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex w-full grow gap-2 md:w-auto">
               <div className="grow basis-0 md:grow-0">

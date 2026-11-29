@@ -7,6 +7,7 @@ import { cn } from "@dub/utils";
 */
 
 import useWorkspace from "@/lib/swr/use-workspace";
+import { QrfreaksAnalyticsDuo } from "@/ui/qrfreaks/qrfreaks-analytics-duo";
 import { useContext } from "react";
 import AnalyticsProvider, {
   AnalyticsContext,
@@ -21,8 +22,10 @@ import { TopLinks } from "./top-links";
 
 export default function Analytics({
   dashboardProps,
+  showQrfreaks,
 }: {
   dashboardProps?: AnalyticsDashboardProps;
+  showQrfreaks?: boolean;
 }) {
   return (
     <AnalyticsProvider {...{ dashboardProps }}>
@@ -41,6 +44,7 @@ export default function Analytics({
                 )}
               >
                 <ChartSection />
+                {showQrfreaks && <QrfreaksAnalyticsDuo />}
                 <StatsGrid />
               </div>
             </div>

@@ -9,7 +9,7 @@ export default function WorkspaceAnalytics() {
     <Suspense fallback={<LayoutLoader />}>
       <PageContent title="Analytics">
         <AnalyticsClient>
-          <Analytics />
+          <Analytics showQrfreaks />
         </AnalyticsClient>
       </PageContent>
     </Suspense>
