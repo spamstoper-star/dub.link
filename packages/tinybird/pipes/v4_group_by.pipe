@@ -56,6 +56,12 @@ NODE group_by_clicks
 SQL >
 
 %
+    WITH if(
+        referer IN ('', '(direct)')
+        AND lower(decodeURLFormComponent(extractURLParameter(url, 'utm_source'))) = 'whatsapp',
+        'WhatsApp',
+        referer
+    ) AS analytics_referrer
     SELECT
         multiIf(
             {{ String(groupBy) }} = 'top_links',
@@ -65,7 +71,7 @@ SQL >
             {{ String(groupBy) }} = 'top_base_urls',
             splitByString('?', url)[1],
             {{ String(groupBy) }} = 'referers',
-            referer,
+            analytics_referrer,
             {{ String(groupBy) }} = 'referer_urls',
             splitByString('?', referer_url)[1],
             {{ String(groupBy) }} = 'utm_sources',
@@ -140,7 +146,7 @@ SQL >
         {% if defined(browser) %} AND browser = {{ browser }} {% end %}
         {% if defined(os) %} AND os = {{ os }} {% end %}
         {% if defined(trigger) %} AND trigger = {{ trigger }} {% end %}
-        {% if defined(referer) %} AND referer = {{ referer }} {% end %}
+        {% if defined(referer) %} AND analytics_referrer = {{ referer }} {% end %}
         {% if defined(refererUrl) %} AND splitByString('?', referer_url)[1] = {{ refererUrl }} {% end %}
         {% if defined(utm_source) %}
             AND url LIKE concat('%', 'utm_source=', encodeURLFormComponent({{ String(utm_source) }}), '%')
@@ -212,8 +218,8 @@ SQL >
                         {% elif operator == 'NOT IN' %} AND trigger NOT IN {{ Array(values, 'String') }}
                         {% end %}
                     {% elif field == 'referer' %}
-                        {% if operator == 'IN' %} AND referer IN {{ Array(values, 'String') }}
-                        {% elif operator == 'NOT IN' %} AND referer NOT IN {{ Array(values, 'String') }}
+                        {% if operator == 'IN' %} AND analytics_referrer IN {{ Array(values, 'String') }}
+                        {% elif operator == 'NOT IN' %} AND analytics_referrer NOT IN {{ Array(values, 'String') }}
                         {% end %}
                     {% elif field == 'refererUrl' %}
                         {% if operator == 'IN' %} AND splitByString('?', referer_url)[1] IN {{ Array(values, 'String') }}

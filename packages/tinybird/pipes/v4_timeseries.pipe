@@ -129,6 +129,12 @@ NODE timeseries_clicks_data
 SQL >
 
 %
+    WITH if(
+        referer IN ('', '(direct)')
+        AND lower(decodeURLFormComponent(extractURLParameter(url, 'utm_source'))) = 'whatsapp',
+        'WhatsApp',
+        referer
+    ) AS analytics_referrer
     SELECT
         {% if granularity == "hour" %} toStartOfHour(timestamp, {{ String(timezone, 'UTC') }})
         {% elif granularity == "month" %}
@@ -206,8 +212,8 @@ SQL >
                         {% elif operator == 'NOT IN' %} AND trigger NOT IN {{ Array(values, 'String') }}
                         {% end %}
                     {% elif field == 'referer' %}
-                        {% if operator == 'IN' %} AND referer IN {{ Array(values, 'String') }}
-                        {% elif operator == 'NOT IN' %} AND referer NOT IN {{ Array(values, 'String') }}
+                        {% if operator == 'IN' %} AND analytics_referrer IN {{ Array(values, 'String') }}
+                        {% elif operator == 'NOT IN' %} AND analytics_referrer NOT IN {{ Array(values, 'String') }}
                         {% end %}
                     {% elif field == 'refererUrl' %}
                         {% if operator == 'IN' %} AND splitByString('?', referer_url)[1] IN {{ Array(values, 'String') }}
