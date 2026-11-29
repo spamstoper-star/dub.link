@@ -65,7 +65,9 @@ function WorkspaceHero({
       : fetcher<{ _count: number }[]>(
           `/api/links/count?${workspace}&groupBy=domain`,
           { signal },
-        ).then((domains) => domains.reduce((sum, domain) => sum + domain._count, 0));
+        ).then((domains) =>
+          domains.reduce((sum, domain) => sum + domain._count, 0),
+        );
 
     Promise.all([
       fetcher<ClickEvent[]>(`${events}&limit=6`, { signal }),
@@ -117,9 +119,11 @@ function WorkspaceHero({
             const rows = await fetcher<ClickEvent[]>(`${events}&limit=10`, {
               signal,
             });
-            return signal.aborted ? [] : uniqueEvents(rows, newest).map(toHeroItem);
+            return signal.aborted
+              ? []
+              : uniqueEvents(rows, newest).map(toHeroItem);
           },
-          pollMs: 8000,
+          pollMs: 300_000,
         });
       })
       .catch((err: unknown) => {
@@ -143,5 +147,7 @@ function WorkspaceHero({
     };
   }, [options]);
 
-  return options ? <div ref={ref} data-qrfx-hero="links" className="mb-4" /> : null;
+  return options ? (
+    <div ref={ref} data-qrfx-hero="links" className="mb-4" />
+  ) : null;
 }

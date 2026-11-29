@@ -9,6 +9,7 @@ import { cn } from "@dub/utils";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { QrfreaksAnalyticsDuo } from "@/ui/qrfreaks/qrfreaks-analytics-duo";
 import { useContext } from "react";
+import { SWRConfig, type Middleware } from "swr";
 import AnalyticsProvider, {
   AnalyticsContext,
   AnalyticsDashboardProps,
@@ -20,6 +21,33 @@ import { ReferrersUTMs } from "./referrers-utms";
 import { AnalyticsToggle } from "./toggle";
 import { TopLinks } from "./top-links";
 
+const reuseAnalyticsRequests: Middleware =
+  (useSWRNext) => (key, fetcher, options) => {
+    if (typeof key !== "string") return useSWRNext(key, fetcher, options);
+
+    const queryStart = key.indexOf("?");
+    const path = queryStart === -1 ? key : key.slice(0, queryStart);
+    if (path !== "/api/analytics" && path !== "/api/qrfreaks/city-points") {
+      return useSWRNext(key, fetcher, options);
+    }
+
+    const params = new URLSearchParams(key.slice(queryStart + 1));
+    params.sort();
+    return useSWRNext(
+      params.get("workspaceId") ? `${path}?${params}` : null,
+      fetcher,
+      {
+        ...options,
+        dedupingInterval: 120_000,
+        revalidateOnFocus: false,
+        revalidateOnReconnect: false,
+        onErrorRetry: () => {},
+      },
+    );
+  };
+
+const analyticsSWRConfig = { use: [reuseAnalyticsRequests] };
+
 export default function Analytics({
   dashboardProps,
   showQrfreaks,
@@ -27,7 +55,7 @@ export default function Analytics({
   dashboardProps?: AnalyticsDashboardProps;
   showQrfreaks?: boolean;
 }) {
-  return (
+  const analytics = (
     <AnalyticsProvider {...{ dashboardProps }}>
       <AnalyticsContext.Consumer>
         {({ dashboardProps }) => {
@@ -52,6 +80,11 @@ export default function Analytics({
         }}
       </AnalyticsContext.Consumer>
     </AnalyticsProvider>
+  );
+  return dashboardProps ? (
+    analytics
+  ) : (
+    <SWRConfig value={analyticsSWRConfig}>{analytics}</SWRConfig>
   );
 }
 
