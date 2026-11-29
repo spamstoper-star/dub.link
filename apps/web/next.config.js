@@ -1,5 +1,7 @@
 const { withPlausibleProxy } = require("next-plausible");
 
+const appHostname = process.env.NEXT_PUBLIC_APP_DOMAIN?.trim().toLowerCase();
+
 // Suppress specific external package warnings
 const originalConsoleWarn = console.warn;
 console.warn = (...args) => {
@@ -142,6 +144,9 @@ module.exports = withPlausibleProxy({
             type: "host",
             value: ".*(\\.dub\\.co|localhost)",
           },
+          ...(appHostname
+            ? [{ type: "host", value: appHostname.split(".").join("\\.") }]
+            : []),
         ],
         destination: "/",
         permanent: false,

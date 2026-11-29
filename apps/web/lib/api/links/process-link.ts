@@ -5,6 +5,7 @@ import { isNotHostedImage } from "@/lib/storage";
 import { NewLinkProps, ProcessedLinkProps } from "@/lib/types";
 import {
   DUB_DOMAINS,
+  SHORT_DOMAIN,
   UTMTags,
   constructURLFromUTMParams,
   getApexDomain,
@@ -120,7 +121,7 @@ export async function processLink<T extends Record<string, any>>({
 
   // if domain is not defined, set it to the workspace's primary domain
   if (!domain) {
-    domain = domains?.find((d) => d.primary)?.slug || "dub.sh";
+    domain = domains?.find((d) => d.primary)?.slug || SHORT_DOMAIN;
   }
 
   // free plan restrictions
@@ -165,8 +166,9 @@ export async function processLink<T extends Record<string, any>>({
     };
   }
 
-  // checks for dub.sh and dub.link links
-  if (domain === "dub.sh" || domain === "dub.link") {
+  // The configured default domain uses the same checks as dub.sh.
+  const isDefaultShortDomain = domain === SHORT_DOMAIN || domain === "dub.sh";
+  if (isDefaultShortDomain || domain === "dub.link") {
     // for dub.link: check if workspace plan is pro+
     if (domain === "dub.link" && (!workspace || workspace.plan === "free")) {
       return {
@@ -177,8 +179,8 @@ export async function processLink<T extends Record<string, any>>({
       };
     }
 
-    // for dub.sh: check if user exists (if userId is passed)
-    if (domain === "dub.sh" && userId) {
+    // For the default domain, verify a supplied user still exists.
+    if (isDefaultShortDomain && userId) {
       const userExists = await checkIfUserExists(userId);
       if (!userExists) {
         return {
