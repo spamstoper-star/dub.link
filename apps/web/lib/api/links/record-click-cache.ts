@@ -10,6 +10,20 @@ interface KeyProps {
 }
 
 class RecordClickCache {
+  async claimSource({
+    domain,
+    key,
+    identityHash,
+    source,
+  }: KeyProps & { source: string }) {
+    const result = await redisGlobalWithTimeout.set(
+      `recordClickSource:${domain}:${key}:${identityHash}:${source}`,
+      1,
+      { nx: true, ex: CACHE_EXPIRATION },
+    );
+    return result === "OK";
+  }
+
   async set({
     domain,
     key,

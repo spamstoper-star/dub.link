@@ -72,18 +72,20 @@ export async function recordClick({
   }
 
   const identityHash = await getIdentityHash(req);
+  const referer = referrer || req.headers.get("referer");
+  const source = (referer && getDomainWithoutWWW(referer)) || "(direct)";
 
-  // by default, we deduplicate clicks for a domain + key pair from the same IP address – only record 1 click per hour
-  // we only need to do these if skipRatelimit is not true (we skip it in /api/track/:path endpoints)
+  // Record one click per link, visitor and referrer domain per hour.
+  // The /api/track endpoints manage their own deduplication.
   if (!skipRatelimit) {
     try {
-      // here, we check if the clickId is cached in Redis within the last hour
-      const cachedClickId = await recordClickCache.get({
+      const claimed = await recordClickCache.claimSource({
         domain,
         key,
         identityHash,
+        source,
       });
-      if (cachedClickId) {
+      if (!claimed) {
         return null;
       }
     } catch (error) {
@@ -104,8 +106,6 @@ export async function recordClick({
   const region = geo.countryRegion && decodeURIComponent(geo.countryRegion);
   const ip = ipAddress(req);
   const isEuCountry = geo.country && EU_COUNTRY_CODES.includes(geo.country);
-
-  const referer = referrer || req.headers.get("referer");
 
   const clickData = {
     timestamp: timestamp || new Date(Date.now()).toISOString(),
@@ -139,7 +139,7 @@ export async function recordClick({
     ua: ua.ua || "Unknown",
     bot: ua.isBot,
     qr: isQr,
-    referer: referer ? getDomainWithoutWWW(referer) || "(direct)" : "(direct)",
+    referer: source,
     referer_url: referer || "(direct)",
     trigger,
   };
@@ -164,7 +164,7 @@ export async function recordClick({
           },
         ).then((res) => res.json()),
 
-        // cache the recorded click for the corresponding IP address in Redis for 1 hour
+        // Keep the last click ID available for conversion attribution.
         recordClickCache.set({
           domain,
           key,
