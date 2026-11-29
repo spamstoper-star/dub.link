@@ -706,7 +706,7 @@ export const LinkSchema = z
     qrCode: z
       .url()
       .describe(
-        "The full URL of the QR code for the short link (e.g. `https://api.dub.co/qr?url=https://dub.sh/try`).",
+        "The public QR image URL for the short link.",
       ),
     utm_source: z
       .string()

@@ -1,3 +1,4 @@
+import { linkQrApiUrl } from "../../lib/qr/qrfreaks";
 import { normalizeWorkspaceId } from "@/lib/api/workspaces/workspace-id";
 import { Link } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -61,7 +62,7 @@ describe.sequential("PATCH /links/{linkId}", async () => {
       expiresAt: "2030-04-16T17:00:00.000Z",
       projectId,
       shortLink: `https://${domain}/${toUpdate.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${toUpdate.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${toUpdate.key}`),
     });
 
     // Fetch the link
@@ -79,7 +80,7 @@ describe.sequential("PATCH /links/{linkId}", async () => {
       expiresAt: "2030-04-16T17:00:00.000Z",
       projectId,
       shortLink: `https://${domain}/${toUpdate.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${toUpdate.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${toUpdate.key}`),
     });
   });
 
@@ -104,7 +105,7 @@ describe.sequential("PATCH /links/{linkId}", async () => {
       expiresAt: "2030-04-16T17:00:00.000Z",
       projectId,
       shortLink: `https://${domain}/${toUpdate.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${toUpdate.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${toUpdate.key}`),
     });
 
     // Fetch the link
@@ -136,7 +137,7 @@ describe.sequential("PATCH /links/{linkId}", async () => {
       expiresAt: "2030-04-16T17:00:00.000Z",
       projectId,
       shortLink: `https://${domain}/${toUpdate.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${toUpdate.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${toUpdate.key}`),
     });
 
     // Fetch the link
@@ -169,7 +170,7 @@ describe.sequential("PATCH /links/{linkId}", async () => {
       expiresAt: "2030-04-16T17:00:00.000Z",
       projectId,
       shortLink: `https://${domain}/${toUpdate.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${toUpdate.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${toUpdate.key}`),
     });
 
     // Fetch the link
@@ -429,7 +430,7 @@ describe.sequential(
         expiresAt: "2030-04-16T17:00:00.000Z",
         projectId,
         shortLink: `https://${domain}/${toUpdate.key}`,
-        qrCode: `https://api.dub.co/qr?url=https://${domain}/${toUpdate.key}?qr=1`,
+        qrCode: linkQrApiUrl(`https://${domain}/${toUpdate.key}`),
       });
 
       // Fetch the link
@@ -447,7 +448,7 @@ describe.sequential(
         expiresAt: "2030-04-16T17:00:00.000Z",
         projectId,
         shortLink: `https://${domain}/${toUpdate.key}`,
-        qrCode: `https://api.dub.co/qr?url=https://${domain}/${toUpdate.key}?qr=1`,
+        qrCode: linkQrApiUrl(`https://${domain}/${toUpdate.key}`),
       });
     });
   },

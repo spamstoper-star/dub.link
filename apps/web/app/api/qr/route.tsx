@@ -4,6 +4,11 @@ import { getShortLinkViaEdge, getWorkspaceViaEdge } from "@/lib/planetscale";
 import { getDomainViaEdge } from "@/lib/planetscale/get-domain-via-edge";
 import { getQRAsSVG } from "@/lib/qr/api";
 import { DEFAULT_BGCOLOR } from "@/lib/qr/constants";
+import {
+  canUseStudioQr,
+  qrLinkLookupUrl,
+  studioPreviewUrl,
+} from "@/lib/qr/qrfreaks";
 import { QRCodeSVG } from "@/lib/qr/utils";
 import { getQRCodeQuerySchema } from "@/lib/zod/schemas/qr";
 import { DUB_QR_LOGO, getSearchParams, isDubDomain } from "@dub/utils";
@@ -35,7 +40,16 @@ export async function GET(req: NextRequest) {
       format,
     } = paramsParsed;
 
-    const qrCodeLogo = await getQRCodeLogo({ url, logo, hideLogo });
+    const shortLink = await getShortLinkViaEdge(qrLinkLookupUrl(url));
+    if (
+      shortLink &&
+      canUseStudioQr(req.nextUrl.searchParams, format, url, shortLink.shortLink)
+    ) {
+      const preview = await getStudioQr(shortLink);
+      if (preview) return preview;
+    }
+
+    const qrCodeLogo = await getQRCodeLogo({ shortLink, logo, hideLogo });
 
     const qrProps = {
       value: url,
@@ -83,16 +97,39 @@ export async function GET(req: NextRequest) {
   }
 }
 
+type LookupLink = Awaited<ReturnType<typeof getShortLinkViaEdge>>;
+
+async function getStudioQr(shortLink: NonNullable<LookupLink>) {
+  try {
+    const response = await fetch(studioPreviewUrl(shortLink), {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(2500),
+    });
+    if (
+      response.status !== 200 ||
+      response.headers.get("Content-Type")?.split(";")[0] !== "image/png"
+    ) {
+      return null;
+    }
+    const headers = new Headers(CORS_HEADERS);
+    headers.set("Content-Type", "image/png");
+    headers.set("Cache-Control", "no-cache");
+    return new Response(response.body, { headers });
+  } catch {
+    return null;
+  }
+}
+
 const getQRCodeLogo = async ({
-  url,
+  shortLink,
   logo,
   hideLogo,
 }: {
-  url: string;
+  shortLink: LookupLink;
   logo: string | undefined;
   hideLogo: boolean;
 }) => {
-  const shortLink = await getShortLinkViaEdge(url.split("?")[0]);
 
   // Not a Dub link
   if (!shortLink) {

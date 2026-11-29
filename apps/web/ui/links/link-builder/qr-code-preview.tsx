@@ -1,9 +1,9 @@
+import { studioPreviewUrl } from "@/lib/qr/qrfreaks";
 import { useLinkBuilderContext } from "@/ui/links/link-builder/link-builder-provider";
 import { Button } from "@dub/ui";
 import { useEffect, useState } from "react";
 import {
   designSavedEvent,
-  studioPreviewUrl,
   useLinkQRModal,
 } from "../../modals/link-qr-modal";
 import { useLinkBuilderKeyboardShortcut } from "./use-link-builder-keyboard-shortcut";

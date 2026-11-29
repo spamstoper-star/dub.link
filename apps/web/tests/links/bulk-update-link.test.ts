@@ -1,3 +1,4 @@
+import { linkQrApiUrl } from "../../lib/qr/qrfreaks";
 import { normalizeWorkspaceId } from "@/lib/api/workspaces/workspace-id";
 import { Link, Tag } from "@prisma/client";
 import { expect, onTestFinished, test } from "vitest";
@@ -86,7 +87,7 @@ test("PATCH /links/bulk", async (ctx) => {
       },
     ],
     shortLink: `https://${domain}/${createdLinks[0].key}`,
-    qrCode: `https://api.dub.co/qr?url=https://${domain}/${createdLinks[0].key}?qr=1`,
+    qrCode: linkQrApiUrl(`https://${domain}/${createdLinks[0].key}`),
   });
 
   // second link should throw an error because it does not exist

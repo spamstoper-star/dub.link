@@ -1,3 +1,4 @@
+import { linkQrApiUrl } from "../../lib/qr/qrfreaks";
 import { normalizeWorkspaceId } from "@/lib/api/workspaces/workspace-id";
 import { FolderSchema } from "@/lib/zod/schemas/folders";
 import { Link, Tag } from "@prisma/client";
@@ -43,7 +44,7 @@ describe.sequential("POST /links", async () => {
       projectId: null,
       workspaceId: null,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
   });
 
@@ -76,7 +77,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -106,7 +107,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -139,7 +140,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -170,7 +171,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -205,7 +206,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -245,7 +246,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -296,7 +297,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -329,7 +330,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -363,7 +364,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -397,7 +398,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -452,7 +453,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
       tags: expect.arrayContaining(tags),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
@@ -488,7 +489,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
   });
 
@@ -520,7 +521,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });
@@ -547,7 +548,7 @@ describe.sequential("POST /links", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
       webhookIds: [E2E_WEBHOOK_ID],
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
@@ -587,7 +588,7 @@ describe.sequential("POST /links", async () => {
       testCompletedAt: testCompletedAt.toISOString(),
       trackConversion: true,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
   });
 });
@@ -620,7 +621,7 @@ describe.sequential("POST /links?workspaceId=xxx", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${link.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${link.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${link.key}`),
     });
     expect(LinkSchema.strict().parse(link)).toBeTruthy();
   });

@@ -1,3 +1,4 @@
+import { linkQrApiUrl } from "../../lib/qr/qrfreaks";
 import { normalizeWorkspaceId } from "@/lib/api/workspaces/workspace-id";
 import { Link } from "@prisma/client";
 import { beforeAll, describe, expect, onTestFinished, test } from "vitest";
@@ -42,7 +43,7 @@ test("GET /links", async (ctx) => {
     projectId,
     workspaceId,
     shortLink: `https://${domain}/${firstLink.key}`,
-    qrCode: `https://api.dub.co/qr?url=https://${domain}/${firstLink.key}?qr=1`,
+    qrCode: linkQrApiUrl(`https://${domain}/${firstLink.key}`),
   });
 });
 

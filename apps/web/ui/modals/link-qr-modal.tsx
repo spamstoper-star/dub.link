@@ -1,16 +1,12 @@
+import {
+  studioOrigin,
+  studioPreviewUrl,
+  type StudioLink,
+} from "@/lib/qr/qrfreaks";
 import { Modal } from "@dub/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type StudioLink = { id: string; shortLink: string };
-const studioOrigin = "https://qrfreaks.com";
 export const designSavedEvent = "qrfreaks:design-saved";
-
-export function studioPreviewUrl(link: StudioLink, timestamp: number) {
-  const url = new URL(`/api/dub/preview/${encodeURIComponent(link.id)}.png`, studioOrigin);
-  url.searchParams.set("u", link.shortLink);
-  url.searchParams.set("t", String(timestamp));
-  return url.toString();
-}
 
 function StudioFrame({ link: { id, shortLink } }: { link: StudioLink }) {
   const frame = useRef<HTMLIFrameElement>(null);

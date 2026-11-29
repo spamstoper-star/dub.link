@@ -1,3 +1,4 @@
+import { linkQrApiUrl } from "../../lib/qr/qrfreaks";
 import { normalizeWorkspaceId } from "@/lib/api/workspaces/workspace-id";
 import { Link } from "@prisma/client";
 import { afterAll, describe, expect, test } from "vitest";
@@ -36,7 +37,7 @@ describe.sequential("PUT /links/upsert", async () => {
       projectId,
       workspaceId,
       shortLink: `https://${domain}/${createdLink.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${createdLink.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${createdLink.key}`),
     });
   });
 
@@ -55,7 +56,7 @@ describe.sequential("PUT /links/upsert", async () => {
       workspaceId,
       comments: "Updated comment",
       shortLink: `https://${domain}/${createdLink.key}`,
-      qrCode: `https://api.dub.co/qr?url=https://${domain}/${createdLink.key}?qr=1`,
+      qrCode: linkQrApiUrl(`https://${domain}/${createdLink.key}`),
     });
   });
 });

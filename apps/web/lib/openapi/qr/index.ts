@@ -8,7 +8,8 @@ export const getQRCode: ZodOpenApiOperationObject = {
   operationId: "getQRCode",
   "x-speakeasy-name-override": "get",
   summary: "Retrieve a QR code",
-  description: "Retrieve a QR code for a link.",
+  description:
+    "Retrieve a QR code for a link. A default PNG request for a short link with a saved Studio design returns its current preview. SVG, custom QR options, and links without a saved design use the standard QR generator.",
   requestParams: {
     query: getQRCodeQuerySchema,
   },

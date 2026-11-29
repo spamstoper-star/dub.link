@@ -1,3 +1,4 @@
+import { linkQrApiUrl } from "../../lib/qr/qrfreaks";
 import { normalizeWorkspaceId } from "@/lib/api/workspaces/workspace-id";
 import { Link } from "@prisma/client";
 import { expect, onTestFinished, test } from "vitest";
@@ -54,7 +55,7 @@ const verifyBulkLinks = ({
     projectId,
     workspaceId,
     shortLink: `https://${domain}/${firstLink?.key}`,
-    qrCode: `https://api.dub.co/qr?url=https://${domain}/${firstLink?.key}?qr=1`,
+    qrCode: linkQrApiUrl(`https://${domain}/${firstLink?.key}`),
     ...(expectedTags ? { tags: expectedTags, tagId: expectedTags[0].id } : {}),
   });
   expect(secondLink).toStrictEqual({
@@ -64,7 +65,7 @@ const verifyBulkLinks = ({
     projectId,
     workspaceId,
     shortLink: `https://${domain}/${secondLink?.key}`,
-    qrCode: `https://api.dub.co/qr?url=https://${domain}/${secondLink?.key}?qr=1`,
+    qrCode: linkQrApiUrl(`https://${domain}/${secondLink?.key}`),
     ...(expectedTags ? { tags: expectedTags, tagId: expectedTags[0].id } : {}),
   });
   expect(z.array(LinkSchema.strict()).parse(links)).toBeTruthy();

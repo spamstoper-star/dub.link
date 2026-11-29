@@ -39,7 +39,7 @@ import {
   timeAgo,
 } from "@dub/utils";
 import { isPast } from "date-fns";
-import { Archive, ChevronDown, FolderInput } from "lucide-react";
+import { Archive, ChevronDown, FolderInput, QrCode } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -51,6 +51,7 @@ import { useArchiveDomainModal } from "../modals/archive-domain-modal";
 import { useDeleteDomainModal } from "../modals/delete-domain-modal";
 import { useDomainAutoRenewalModal } from "../modals/domain-auto-renewal-modal";
 import { useLinkBuilder } from "../modals/link-builder";
+import { useLinkQRModal } from "../modals/link-qr-modal";
 import { usePrimaryDomainModal } from "../modals/primary-domain-modal";
 import { useTransferDomainModal } from "../modals/transfer-domain-modal";
 import { DomainCardTitleColumn } from "./domain-card-title-column";
@@ -399,6 +400,10 @@ function DomainCardMenu({
     props: linkProps || { ...DEFAULT_LINK_PROPS, key: "_root", domain },
   });
 
+  const { LinkQRModal, setShowLinkQRModal } = useLinkQRModal({
+    props: linkProps,
+  });
+
   const copyLinkId = () => {
     if (!linkProps) {
       toast.error("Link ID not found");
@@ -414,6 +419,7 @@ function DomainCardMenu({
   return (
     <>
       <LinkBuilder />
+      <LinkQRModal />
       <AddEditDomainModal />
       <PrimaryDomainModal />
       <ArchiveDomainModal />
@@ -464,6 +470,19 @@ function DomainCardMenu({
                   icon={<Hyperlink className="h-4 w-4" />}
                   disabledTooltip={
                     !linkProps ? "Retrieving link details..." : undefined
+                  }
+                  className="h-9 justify-start px-2 font-medium"
+                />
+                <Button
+                  text="QR Code"
+                  variant="outline"
+                  onClick={() => {
+                    setOpenPopover(false);
+                    setShowLinkQRModal(true);
+                  }}
+                  icon={<QrCode className="h-4 w-4" />}
+                  disabledTooltip={
+                    !linkProps?.shortLink ? "Set up the root link first" : undefined
                   }
                   className="h-9 justify-start px-2 font-medium"
                 />

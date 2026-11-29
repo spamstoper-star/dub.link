@@ -16,7 +16,7 @@ export const getQRCodeQuerySchema = z.object({
     .optional()
     .default(600)
     .describe(
-      "The size of the QR code in pixels. Defaults to `600` if not provided.",
+      "The size of a generated QR code in pixels. Defaults to `600`. A stored Studio PNG preview is returned at its original size.",
     ),
   level: z
     .enum(QR_LEVELS)
