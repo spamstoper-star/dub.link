@@ -2,9 +2,10 @@
 
 import { fetcher } from "@dub/utils";
 import { Mercator } from "@visx/geo";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import type { QrfxCityPoint } from "../layout/qrfx-route";
+import { useScanMapCamera } from "./use-scan-map-camera";
 
 type Coordinates = [number, number];
 type LabelPoint = [name: string, lon: number, lat: number];
@@ -169,6 +170,65 @@ function onMap(box: Box, width: number, height: number) {
   );
 }
 
+function fitMap(coordinates: Coordinates[], width: number, height: number) {
+  const view = frame(coordinates);
+  const inset = Math.min(42, width * 0.16);
+  const fitExtent: [[Coordinates, Coordinates], typeof view.geometry] = [
+    [
+      [inset, 24],
+      [width - inset, height - 24],
+    ],
+    view.geometry,
+  ];
+  return { rotate: view.rotation, fitExtent };
+}
+
+const MapShapes = memo(function MapShapes({
+  basemap,
+  fitted,
+  regional,
+}: {
+  basemap: Basemap;
+  fitted: ReturnType<typeof fitMap>;
+  regional: boolean;
+}) {
+  return (
+    <Mercator data={[]} {...fitted}>
+      {({ path }) =>
+        basemap.layers.map((feature) => {
+          const { kind } = feature.properties;
+          if (
+            !regional &&
+            (kind === "urban" || kind === "admin" || kind === "river")
+          )
+            return null;
+          const outline = path(feature);
+          return outline ? (
+            <path
+              key={kind}
+              d={outline}
+              {...layerStyle[kind]}
+              vectorEffect="non-scaling-stroke"
+              data-map-layer={kind}
+            />
+          ) : null;
+        })
+      }
+    </Mercator>
+  );
+});
+
+const mapButton = {
+  width: 32,
+  height: 32,
+  border: "1px solid #dedbd3",
+  borderRadius: 5,
+  background: "#fff",
+  color: "#222",
+  font: "600 16px system-ui",
+  cursor: "pointer",
+};
+
 export function ScanMapDrawing({
   basemap,
   cities,
@@ -180,15 +240,29 @@ export function ScanMapDrawing({
   width: number;
   height: number;
 }) {
-  if (!cities.length) return null;
-
-  const coordinates: Coordinates[] = cities.map(({ lon, lat }) => [
-    lon,
-    latitude(lat),
-  ]);
-  const view = frame(coordinates);
-  const inset = Math.min(42, width * 0.16);
-  const measureContext = document.createElement("canvas").getContext("2d");
+  const { viewport, camera, zoom, reset, handlers } = useScanMapCamera(
+    width,
+    height,
+  );
+  const coordinates = useMemo(
+    () => cities.map(({ lon, lat }): Coordinates => [lon, latitude(lat)]),
+    [cities],
+  );
+  const fitted = useMemo(
+    () => fitMap(coordinates, width, height),
+    [coordinates, width, height],
+  );
+  const { data: detail } = useSWR<Basemap>(
+    !basemap.cities.length && camera.scale >= 2
+      ? "/qrfreaks-scan-basemap-50m.json"
+      : null,
+    fetcher,
+  );
+  const activeMap = detail ?? basemap;
+  const measureContext = useMemo(
+    () => document.createElement("canvas").getContext("2d"),
+    [],
+  );
 
   function measure(text: string, fontSize: number, weight: number) {
     if (!measureContext) return text.length * fontSize * 0.65;
@@ -197,202 +271,259 @@ export function ScanMapDrawing({
   }
 
   return (
-    <svg
-      role="img"
-      aria-label="Map of cities with recorded visits"
-      viewBox={[0, 0, width, height].join(" ")}
-      style={{
-        position: "absolute",
-        inset: 0,
-        width: "100%",
-        height: "100%",
-        background: "#dceef4",
-      }}
-      fontFamily={fontFamily}
-    >
-      <Mercator
-        data={[]}
-        rotate={view.rotation}
-        clipExtent={[
-          [0, 0],
-          [width, height],
-        ]}
-        fitExtent={[
-          [
-            [inset, 24],
-            [width - inset, height - 24],
-          ],
-          view.geometry,
-        ]}
-      >
-        {({ path, projection }) => {
-          const maxVisits = Math.max(1, ...cities.map((city) => city.value));
-          const marks = cities.map((city, index): Mark => {
-            const [x, y] = projection(coordinates[index]) ?? [0, 0];
-            return {
-              city,
-              x,
-              y,
-              radius: 4 + 3.5 * Math.sqrt(city.value / maxVisits),
-            };
-          });
-          const labels = placeScanLabels(marks, width, height, (text) =>
-            measure(text, scanFont, 650),
-          );
-          const occupied: Box[] = [
-            ...labels.filter((label): label is Label => label !== null),
-            ...marks.map(({ x, y, radius }) => ({
-              x: x - radius,
-              y: y - radius,
-              width: 2 * radius,
-              height: 2 * radius,
-            })),
-          ];
-          const regional = projection.scale() >= 180;
-          const countryLimit = regional ? 6 : 4;
-          const basemapLabels = [
-            ...basemap.countries.map(
-              ([name, lon, lat]): [LabelPoint, boolean] => [
-                [name, lon, lat],
-                true,
-              ],
-            ),
-            ...(regional
-              ? basemap.cities.map((city): [LabelPoint, boolean] => [
-                  city,
-                  false,
-                ])
-              : []),
-          ];
-          let countryCount = 0;
-          let cityCount = 0;
-          return (
-            <>
-              {basemap.layers.map((feature) => {
-                const { kind } = feature.properties;
-                if (
-                  !regional &&
-                  (kind === "urban" || kind === "admin" || kind === "river")
-                )
-                  return null;
-                const outline = path(feature);
-                return outline ? (
-                  <path
-                    key={kind}
-                    d={outline}
-                    {...layerStyle[kind]}
-                    data-map-layer={kind}
-                  />
-                ) : null;
-              })}
-              <g aria-hidden="true">
-                {basemapLabels.map(([[name, lon, lat], country]) => {
-                  if (country ? countryCount >= countryLimit : cityCount >= 7)
-                    return null;
-                  const projected = projection([lon, lat]);
-                  if (!projected) return null;
-                  const size = country ? countryFont : cityFont;
-                  const weight = country ? 650 : 500;
-                  const label = country
-                    ? (name === "United States of America"
-                        ? "United States"
-                        : name
-                      ).toLocaleUpperCase("en-US")
-                    : name;
-                  const labelWidth = measure(label, size, weight);
-                  const [x, y] = projected;
-                  const box = {
-                    x: x - labelWidth / 2,
-                    y: y - size,
-                    width: labelWidth,
-                    height: size + 3,
-                  };
-                  if (
-                    !onMap(box, width, height) ||
-                    occupied.some((other) => intersects(box, other))
-                  )
-                    return null;
-                  occupied.push(box);
-                  if (country) countryCount++;
-                  else cityCount++;
-                  return (
-                    <text
-                      key={name + lon}
-                      x={x}
-                      y={y}
-                      textAnchor="middle"
-                      fontSize={size}
-                      fontWeight={weight}
-                      stroke="#f5f3ee"
-                      strokeWidth="2.5"
-                      paintOrder="stroke"
-                      fill={country ? "#596052" : "#515e66"}
-                      data-map-label={country ? "country" : "city"}
-                    >
-                      {label}
-                    </text>
-                  );
-                })}
-              </g>
-              {marks.map(({ city, x, y, radius }, index) => {
-                const label = labels[index];
-                return (
-                  <g
-                    key={city.name + city.lon + "/" + city.lat}
-                    data-map-city={city.name}
-                  >
-                    <title>{city.name}</title>
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={radius + 3}
-                      fill="#ff4a03"
-                      opacity="0.20"
-                    />
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={radius}
-                      fill="#ff4a03"
-                      stroke="white"
-                      strokeWidth="1.1"
-                    />
-                    {label && (
-                      <text
-                        aria-hidden="true"
-                        fontSize={scanFont}
-                        fontWeight={650}
-                        fill="#231f1a"
-                        stroke="white"
-                        strokeWidth="3.5"
-                        strokeLinejoin="round"
-                        paintOrder="stroke"
-                      >
-                        {label.lines.map((line, i) => (
-                          <tspan
-                            key={i}
-                            x={label.x}
-                            y={label.y + 12 + i * 15}
-                            textLength={
-                              measure(line, scanFont, 650) > label.width
-                                ? label.width
-                                : undefined
-                            }
-                            lengthAdjust="spacingAndGlyphs"
-                          >
-                            {line}
-                          </tspan>
-                        ))}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-            </>
-          );
+    <>
+      <div
+        ref={viewport}
+        tabIndex={0}
+        aria-label="Interactive map"
+        role="region"
+        style={{
+          position: "absolute",
+          inset: 0,
+          touchAction: "none",
+          cursor: "grab",
+          userSelect: "none",
         }}
-      </Mercator>
-    </svg>
+        {...handlers}
+      >
+        <svg
+          role="img"
+          aria-label="Map of cities with recorded visits"
+          viewBox={[0, 0, width, height].join(" ")}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            background: "#dceef4",
+          }}
+          fontFamily={fontFamily}
+        >
+          <Mercator data={[]} {...fitted}>
+            {({ projection }) => {
+              function project(point: Coordinates) {
+                const projected = projection(point);
+                if (!projected) return null;
+                return [
+                  projected[0] * camera.scale + camera.x,
+                  projected[1] * camera.scale + camera.y,
+                ];
+              }
+              const maxVisits = Math.max(
+                1,
+                ...cities.map((city) => city.value),
+              );
+              const marks = cities.map((city, index): Mark => {
+                const [x, y] = project(coordinates[index]) ?? [0, 0];
+                return {
+                  city,
+                  x,
+                  y,
+                  radius: 4 + 3.5 * Math.sqrt(city.value / maxVisits),
+                };
+              });
+              const labels = placeScanLabels(marks, width, height, (text) =>
+                measure(text, scanFont, 650),
+              );
+              const occupied: Box[] = [
+                ...labels.filter((label): label is Label => label !== null),
+                ...marks.map(({ x, y, radius }) => ({
+                  x: x - radius,
+                  y: y - radius,
+                  width: 2 * radius,
+                  height: 2 * radius,
+                })),
+              ];
+              const regional = projection.scale() * camera.scale >= 180;
+              const countryLimit = regional ? 6 : 4;
+              const basemapLabels = [
+                ...activeMap.countries.map(
+                  ([name, lon, lat]): [LabelPoint, boolean] => [
+                    [name, lon, lat],
+                    true,
+                  ],
+                ),
+                ...(regional
+                  ? activeMap.cities.map((city): [LabelPoint, boolean] => [
+                      city,
+                      false,
+                    ])
+                  : []),
+              ];
+              let countryCount = 0;
+              let cityCount = 0;
+              return (
+                <>
+                  <g
+                    transform={[
+                      "translate(",
+                      camera.x,
+                      ",",
+                      camera.y,
+                      ") scale(",
+                      camera.scale,
+                      ")",
+                    ].join("")}
+                  >
+                    <MapShapes
+                      basemap={activeMap}
+                      fitted={fitted}
+                      regional={regional}
+                    />
+                  </g>
+                  <g aria-hidden="true">
+                    {basemapLabels.map(([[name, lon, lat], country]) => {
+                      if (
+                        country ? countryCount >= countryLimit : cityCount >= 7
+                      )
+                        return null;
+                      const projected = project([lon, lat]);
+                      if (!projected) return null;
+                      const size = country ? countryFont : cityFont;
+                      const weight = country ? 650 : 500;
+                      const label = country
+                        ? (name === "United States of America"
+                            ? "United States"
+                            : name
+                          ).toLocaleUpperCase("en-US")
+                        : name;
+                      const labelWidth = measure(label, size, weight);
+                      const [x, y] = projected;
+                      const box = {
+                        x: x - labelWidth / 2,
+                        y: y - size,
+                        width: labelWidth,
+                        height: size + 3,
+                      };
+                      if (
+                        !onMap(box, width, height) ||
+                        occupied.some((other) => intersects(box, other))
+                      )
+                        return null;
+                      occupied.push(box);
+                      if (country) countryCount++;
+                      else cityCount++;
+                      return (
+                        <text
+                          key={name + lon}
+                          x={x}
+                          y={y}
+                          textAnchor="middle"
+                          fontSize={size}
+                          fontWeight={weight}
+                          stroke="#f5f3ee"
+                          strokeWidth="2.5"
+                          paintOrder="stroke"
+                          fill={country ? "#596052" : "#515e66"}
+                          data-map-label={country ? "country" : "city"}
+                        >
+                          {label}
+                        </text>
+                      );
+                    })}
+                  </g>
+                  {marks.map(({ city, x, y, radius }, index) => {
+                    const label = labels[index];
+                    if (
+                      x < -radius ||
+                      x > width + radius ||
+                      y < -radius ||
+                      y > height + radius
+                    )
+                      return null;
+                    return (
+                      <g
+                        key={city.name + city.lon + "/" + city.lat}
+                        data-map-city={city.name}
+                      >
+                        <title>{city.name}</title>
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={radius + 3}
+                          fill="#ff4a03"
+                          opacity="0.20"
+                        />
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={radius}
+                          fill="#ff4a03"
+                          stroke="white"
+                          strokeWidth="1.1"
+                        />
+                        {label && (
+                          <text
+                            aria-hidden="true"
+                            fontSize={scanFont}
+                            fontWeight={650}
+                            fill="#231f1a"
+                            stroke="white"
+                            strokeWidth="3.5"
+                            strokeLinejoin="round"
+                            paintOrder="stroke"
+                          >
+                            {label.lines.map((line, i) => (
+                              <tspan
+                                key={i}
+                                x={label.x}
+                                y={label.y + 12 + i * 15}
+                                textLength={
+                                  measure(line, scanFont, 650) > label.width
+                                    ? label.width
+                                    : undefined
+                                }
+                                lengthAdjust="spacingAndGlyphs"
+                              >
+                                {line}
+                              </tspan>
+                            ))}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                </>
+              );
+            }}
+          </Mercator>
+        </svg>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          top: "calc(100% + 3px)",
+          left: 0,
+          display: "flex",
+          gap: 4,
+        }}
+      >
+        <button
+          type="button"
+          aria-label="Zoom in"
+          style={mapButton}
+          onClick={() => zoom(1.3)}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          style={mapButton}
+          onClick={() => zoom(1 / 1.3)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label="Reset map view"
+          style={mapButton}
+          onClick={reset}
+        >
+          ↺
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -462,13 +593,13 @@ export function QrfreaksScanMap({
     <div
       style={{
         position: "relative",
-        minHeight: "clamp(200px,32vw,264px)",
+        minHeight: "clamp(220px, calc(32vw + 20px), 284px)",
         flex: 1,
         overflow: "hidden",
         borderRadius: 8,
       }}
     >
-      <div ref={container} style={{ position: "absolute", inset: "0 0 16px" }}>
+      <div ref={container} style={{ position: "absolute", inset: "0 0 36px" }}>
         {canDraw ? (
           <ScanMapDrawing basemap={basemap} cities={validCities} {...size} />
         ) : (

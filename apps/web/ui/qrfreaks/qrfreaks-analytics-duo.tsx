@@ -51,7 +51,11 @@ export function QrfreaksAnalyticsDuo() {
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className={cardClassName}>
         <h1 className="text-lg font-semibold">Where people scan</h1>
-        <QrfreaksScanMap cities={cities} error={citiesError} />
+        <QrfreaksScanMap
+          key={clicksQuery}
+          cities={cities}
+          error={citiesError}
+        />
       </div>
       <div className={cardClassName}>
         <h1 className="text-lg font-semibold">QR scan vs link click</h1>
